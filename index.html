@@ -27,6 +27,9 @@
         try {
           var q = /[?&]tier=([012])\b/.exec(location.search);
           var tier = q ? Number(q[1]) : null;
+          var touch = false;
+          try { touch = window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
+          if (/[?&]hq\b/.test(location.search)) tier = 0;
           if (tier === null) {
             var c = document.createElement('canvas');
             var gl = c.getContext('webgl2') || c.getContext('webgl');
@@ -41,20 +44,26 @@
               else if (/intel/.test(g) && /(hd|uhd) graphics/.test(g)) tier = 2;
               else if (/radeon\(tm\) graphics|radeon graphics|vega \d+ graphics/.test(g)) tier = 2;
               else if (/mali-[t4g]|adreno [1-6]\d\d|powervr|videocore/.test(g)) tier = 2;
-              else if (/rtx|gtx \d{3,4}|radeon rx|arc a\d|apple m\d|metal/.test(g)) tier = 0;
+              /* iPhone / iPad report plain "Apple GPU" — they are the strongest
+                 mobile GPUs there are, so they belong at the top tier, not one
+                 rung down. (This is what made the 3D phones look soft.) */
+              else if (/apple gpu|apple a\d|apple m\d|metal|iphone|ipad/.test(g)) tier = 0;
+              else if (/rtx|gtx \d{3,4}|radeon rx|arc a\d/.test(g)) tier = 0;
               else tier = 1;
             }
           }
           window.__frdTier = tier;
-          if (tier >= 1) window.__frdNoRefract = true;
+          /* the per-frame backdrop displacement is desktop-only: it is the one
+             effect worth keeping off a phone, and it costs sharpness nothing */
+          if (tier >= 1 || touch) window.__frdNoRefract = true;
           document.documentElement.classList.add('frd-perf-' + tier);
         } catch (e) { /* no WebGL probe: leave the defaults to src/perf */ }
       })();
     </script>
     <script src="/vendor/glass/refraction.js?v=22" defer></script>
     <style>html,body{background:#06070c;margin:0}#root{min-height:100svh}#frd-preboot{z-index:2147483646;box-sizing:border-box;background:radial-gradient(80% 70% at 50% 45%,#0b1226 0%,#06070c 75%);place-content:center;justify-items:center;gap:16px;display:grid;position:fixed;inset:0}#frd-preboot .mark{letter-spacing:.35em;color:#ffffffd9;padding-left:.35em;font-family:Unbounded,Arial Black,Arial,sans-serif;font-size:clamp(22px,2.4vw,30px);font-weight:700;animation:1.4s ease-in-out infinite frdPrebootPulse}#frd-preboot .cap{letter-spacing:.24em;color:#aebee18c;text-transform:uppercase;font-family:Manrope,Arial,sans-serif;font-size:10px;font-weight:600}@keyframes frdPrebootPulse{0%,to{opacity:.35;filter:blur(1px)}50%{opacity:1;filter:blur()}}</style>
-    <script type="module" crossorigin src="/assets/index-fVZXByl0.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DdrEuo3C.css">
+    <script type="module" crossorigin src="/assets/index-CQrKk-a7.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-uqZgnkH_.css">
   </head>
   <body>
     <div id="root">
